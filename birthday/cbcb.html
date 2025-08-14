@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy 21!</title>
+<meta name="description" content="A cozy coffee & matcha birthday page: timeline, wishes, and surprises."/>
+<style>
+/* ====== Fonts & Base ====== */
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&display=swap');
+
+:root{
+  --coffee:#6b4f4f;
+  --coffee-dark:#4a3f35;
+  --matcha:#8fbf7a;
+  --matcha-deep:#6aa06a;
+  --cream:#f5f0e6;
+  --latte:#fff7ee;
+  --ink:#2f2a26;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;scroll-behavior:smooth}
+body{
+  font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial;
+  color:var(--ink);
+  background:linear-gradient(180deg,var(--cream),#f7efe4 40%, #f6eadc 100%);
+  overflow-x:hidden;
+}
+
+/* ====== Music Popup ====== */
+#musicPopup{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.55);z-index:9999;backdrop-filter:blur(2px);
+}
+.popup-card{
+  width:min(92vw,520px);
+  background:var(--latte);
+  border-radius:20px;padding:28px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+  text-align:center; position:relative; overflow:hidden;
+}
+.popup-card h2{margin:.2rem 0 0;font-weight:600;color:var(--coffee)}
+.popup-card p{margin:.6rem 0 1rem;color:#5b5248}
+.popup-actions{display:flex;gap:12px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.popup-actions button{
+  border:none;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:600;
+}
+#popupPlay{background:var(--coffee);color:#fff}
+#popupNo{background:var(--matcha);color:#fff}
+
+/* small floating decor inside popup */
+.popup-decor{
+  position:absolute;inset:auto;pointer-events:none;opacity:.7
+}
+.popup-beans{left:-14px;top:-14px;animation:floatY 5s ease-in-out infinite}
+.popup-matcha{right:-6px;bottom:-10px;animation:floatY 6s ease-in-out infinite reverse}
+
+/* ====== Music Control ====== */
+.music-toggle{
+  position:fixed;right:16px;bottom:16px;z-index:20;
+  background:var(--coffee);color:#fff;border:none;border-radius:999px;
+  padding:10px 14px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.music-toggle[data-playing="false"]{background:var(--matcha-deep)}
+
+/* ====== Hero ====== */
+.hero{
+  min-height:92vh;display:grid;place-items:center;
+  text-align:center;padding:100px 18px 60px;position:relative;overflow:hidden;
+  background:
+   radial-gradient(1200px 500px at 50% 0%, rgba(255,255,255,.35), transparent 60%),
+   linear-gradient(180deg,#f3e6d8,transparent 50%);
+}
+.hero-inner{max-width:900px}
+.hero h1{
+  font-family:'Pacifico',cursive;font-size:clamp(36px,6vw,68px);
+  color:var(--coffee-dark);margin:0 0 10px;letter-spacing:.5px
+}
+.hero-inner{max-width:900px}
+.hero h2{
+  font-family:'Pacifico',cursive;font-size:clamp(36px,6vw,68px);
+  color:var(--coffee-dark);margin:0 0 10px;letter-spacing:.5px
+}
+.hero h3{margin:.1rem 0;color:#584c42;font-weight:500}
+.hero .tag{
+  display:inline-block;background:#fff; color:var(--coffee);
+  padding:8px 14px;border-radius:999px;font-size:.95rem;margin-top:10px;
+  box-shadow:0 4px 15px rgba(0,0,0,.08)
+}
+
+/* steam effect above a cup anchor */
+.steam{
+  position:absolute; width:140px; height:140px; left:50%; transform:translateX(-50%);
+  top:115px; filter:blur(1px); pointer-events:none; opacity:.75;
+  background:
+    radial-gradient(ellipse at 50% 80%, rgba(255,255,255,.7), transparent 60%) 10px 10px/40% 60% no-repeat,
+    radial-gradient(ellipse at 40% 90%, rgba(255,255,255,.6), transparent 60%) 0 0/40% 60% no-repeat,
+    radial-gradient(ellipse at 60% 85%, rgba(255,255,255,.65), transparent 60%) 30px -10px/40% 60% no-repeat;
+  animation:steamUp 6s ease-in-out infinite;
+}
+@keyframes steamUp{
+  0%{transform:translate(-50%,0) scale(1);opacity:.6}
+  50%{transform:translate(-50%,-18px) scale(1.05);opacity:.9}
+  100%{transform:translate(-50%,-36px) scale(1);opacity:.6}
+}
+
+/* ====== Floating SVG icons (coffee/matcha/beans/cake) ====== */
+.float{
+  position:absolute; width:80px; height:80px; opacity:.85; pointer-events:none; z-index:0;
+  animation:floatY 7s ease-in-out infinite;
+}
+.float.small{width:46px;height:46px;opacity:.6;animation-duration:6s}
+.float.big{width:110px;height:110px;animation-duration:9s}
+@keyframes floatY{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-14px)}
+}
+
+/* positions */
+.f1{left:4vw; top:18vh; transform:rotate(-8deg)}
+.f2{right:6vw; top:24vh}
+.f3{left:10vw; bottom:14vh}
+.f4{right:10vw; bottom:10vh}
+.f5{left:50%; top:calc(100% - 120px); transform:translateX(-50%)}
+
+/* ====== Section wrappers ====== */
+.section{
+  max-width:1000px;margin:0 auto;padding:60px 18px;position:relative
+}
+
+/* ====== Timeline ====== */
+.timeline{
+  position:relative; padding-left:22px; margin:0 auto; max-width:760px;
+}
+.timeline:before{
+  content:""; position:absolute; left:10px; top:0; bottom:0;
+  width:3px; background:linear-gradient(var(--coffee), var(--matcha));
+  border-radius:2px; opacity:.35;
+}
+.t-item{
+  background:#fff; border-radius:16px; padding:18px 18px 18px 16px;
+  margin:18px 0; box-shadow:0 6px 20px rgba(0,0,0,.08);
+  transform:translateY(10px); opacity:0; transition:all .6s ease;
+}
+.t-item.show{transform:translateY(0); opacity:1}
+.t-year{
+  display:inline-block; font-weight:700; color:var(--coffee); margin-bottom:6px
+}
+.t-badge{
+  position:absolute; left:-5px; width:14px; height:14px; border-radius:50%;
+  background:linear-gradient(135deg,var(--coffee), var(--matcha)); box-shadow:0 2px 6px rgba(0,0,0,.2);
+  margin-top:6px;
+}
+
+/* ====== Wishes / Finale ====== */
+.wishes{
+  background:linear-gradient(180deg, var(--matcha) 0%, var(--matcha-deep) 100%);
+  color:#fff; text-align:center; border-radius:20px; padding:36px 18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.12);
+}
+.wishes h3{font-family:'Pacifico',cursive;font-size:clamp(24px,4.2vw,40px);margin:0 0 10px}
+.wishes p{max-width:720px;margin:0 auto 12px; line-height:1.6}
+
+/* Surprise button + quote bubble */
+.surprise{
+  margin-top:16px; display:inline-flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center
+}
+.btn{
+  background:#fff; color:var(--matcha-deep); border:none; border-radius:999px;
+  padding:12px 18px; font-weight:700; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,.2);
+}
+.quote{
+  display:none; background:rgba(255,255,255,.95); color:var(--coffee-dark);
+  padding:12px 16px; border-radius:14px; max-width:520px; box-shadow:0 8px 20px rgba(0,0,0,.18)
+}
+
+/* ====== Confetti Canvas ====== */
+#confetti{
+  position:fixed; inset:0; pointer-events:none; z-index:9; display:none;
+}
+
+/* ====== Footer ====== */
+footer{
+  text-align:center; padding:26px; color:#6a6158; font-size:.95rem
+}
+
+/* ====== Utility fade-in on view ====== */
+.fade{opacity:0; transform:translateY(16px); transition:all .8s ease}
+.fade.show{opacity:1; transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ====== Music Choice Popup ====== -->
+<div id="musicPopup" role="dialog" aria-modal="true" aria-label="Music popup">
+  <div class="popup-card">
+    <img class="popup-decor popup-beans" alt="" width="90" height="90"
+         src="data:image/svg+xml;utf8,<?xml version='1.0'?><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><ellipse cx='28' cy='40' rx='18' ry='26' fill='%236b4f4f'/><path d='M18 28q12 8 16 28' stroke='%23fff' stroke-width='3' opacity='.35' fill='none'/></svg>">
+    <img class="popup-decor popup-matcha" alt="" width="110" height="110"
+         src="data:image/svg+xml;utf8,<?xml version='1.0'?><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect x='20' y='35' width='70' height='50' rx='10' fill='%238fbf7a'/><rect x='20' y='75' width='70' height='10' rx='5' fill='%236aa06a'/><circle cx='95' cy='55' r='18' fill='%23fff'/><rect x='88' y='55' width='16' height='12' rx='4' fill='%238fbf7a'/></svg>">
+    <h2>Play background music?</h2>
+    <p>Click <strong>Yes</strong> to play a gentle coffee-shop loop. You can toggle it anytime.</p>
+    <div class="popup-actions">
+      <button id="popupPlay">Yes, play music 🎶</button>
+      <button id="popupNo">Not now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Audio (swap URL if you want) ====== -->
+<audio id="bgm" preload="auto" loop>
+  <source src="music.mp3.mp3" type="audio/mpeg"/>
+</audio>
+
+<button class="music-toggle" id="musicToggle" data-playing="true" aria-label="Toggle music">⏸ Music</button>
+
+<!-- ====== Confetti Canvas ====== -->
+<canvas id="confetti"></canvas>
+
+<!-- ====== HERO ====== -->
+<header class="hero" id="top">
+  <!-- floating decor -->
+  <img class="float big f1" alt="" src="data:image/svg+xml;utf8,<?xml version='1.0'?><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'><ellipse cx='40' cy='60' rx='26' ry='34' fill='%236b4f4f'/><ellipse cx='72' cy='50' rx='26' ry='34' fill='%236b4f4f'/><path d='M28 46q18 10 25 40' stroke='%23fff' stroke-width='4' opacity='.28' fill='none'/></svg>">
+  <img class="float f2" alt="" src="data:image/svg+xml;utf8,<?xml version='1.0'?><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect x='14' y='26' width='54' height='36' rx='8' fill='%238fbf7a'/><rect x='14' y='56' width='54' height='8' rx='4' fill='%236aa06a'/><circle cx='76' cy='40' r='15' fill='%23fff'/><rect x='70' y='40' width='12' height='10' rx='3' fill='%238fbf7a'/></svg>">
+  <img class="float small f3" alt="" src="data:image/svg+xml;utf8,<?xml version='1.0'?><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M6 40 L54 40 L48 54 L12 54 Z' fill='%238fbf7a'/><rect x='12' y='23' width='36' height='18' fill='%2399cc88'/><circle cx='18' cy='28' r='2.5' fill='%236aa06a'/><circle cx='28' cy='28' r='2' fill='%236aa06a'/><circle cx='38' cy='28' r='2.5' fill='%236aa06a'/></svg>">
+  <img class="float small f4" alt="" src="data:image/svg+xml;utf8,<?xml version='1.0'?><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><ellipse cx='40' cy='45' rx='26' ry='18' fill='%23fff'/><rect x='14' y='32' width='52' height='26' rx='10' fill='%23f3e1cf'/><rect x='8' y='40' width='64' height='22' rx='12' fill='%23e9d2bd'/><rect x='20' y='44' width='40' height='10' rx='6' fill='%23c8a58a'/></svg>">
+
+  <!-- steam above cup anchor -->
+  <div class="steam" aria-hidden="true"></div>
+
+  <div class="hero-inner fade">
+    <span class="tag">Good Morning and....</span>
+    <h1>Happy 21st Birthday!! </h1>
+    <h2><span style="color:var(--coffee)">Syifa Hana Nabila a.k.a Sipahana</span>☂</h2>
+    <h3>may today be as warm as a morning coffee and as sweet as your favorite matcha.</h3>
+  </div>
+</header>
+
+<!-- ====== TIMELINE ====== -->
+<section class="section">
+  <div class="timeline" id="timeline">
+    <article class="t-item fade">
+      <span class="t-badge"></span>
+      <div class="t-year">2019</div>
+      <div>We met for the first time and try to know each very well</div>
+    </article>
+    <article class="t-item fade">
+      <span class="t-badge"></span>
+      <div class="t-year">2020–2021</div>
+      <div>Through uncertain days, small chats, and everything else especially your macaroni schotel that somehow cured me from a long sickness</div>
+    </article>
+    <article class="t-item fade">
+      <span class="t-badge"></span>
+      <div class="t-year">2022–2023</div>
+      <div>We cheered each other on, graduated, and passing snbp or snbt for me, got really difficult on your first time in college.</div>
+    </article>
+    <article class="t-item fade">
+      <span class="t-badge"></span>
+      <div class="t-year">2024</div>
+      <div>Well lot things happened between us, kinda complicated yes.. but we've figured it out i guess wkwk</div>
+    </article>
+    <article class="t-item fade">
+      <span class="t-badge"></span>
+      <div class="t-year">2025</div>
+      <div>Twenty-one will looks amazing on you. trust me ✨</div>
+    </article>
+  </div>
+</section>
+
+<!-- ====== WISHES / FINALE ====== -->
+<section class="section">
+  <div class="wishes fade" id="finale">
+    <h3>For You, at 21 🌿</h3>
+    <p>may your days feel warm like fresh coffee, and sweet like your favorite matcha latte, and may all the tears, loneliness, pain, and patient you’ve been thru becomes a really beautiful garden.
+        thank you for being such a awesome and admire-able person💫, 
+        a full loving first child🌷, thoughtful student with lots of achievements🏆, 
+        and a friend who can be proud of by everyone 🤍, 
+  keep shining syifa hana🌟, 
+  i’ll wait for every surprises of you finally get every dreams you’ve been talked all the time🎯.</p>
+
+    <div class="surprise">
+      <button class="btn" id="surpriseBtn">🎉 Surprise Me</button>
+      <div class="quote" id="quoteBox" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<footer>Made with ☕ & 💻</footer>
+<footer>lemme know if you want some treats🥳</footer>
+<script>
+/* ====== Helpers ====== */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+
+/* ====== Fade-in on view ====== */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); }
+  });
+},{threshold:.18});
+$$('.fade,.t-item').forEach(el=>io.observe(el));
+
+/* ====== Music Popup & Controls ====== */
+const popup = $('#musicPopup');
+const bgm = $('#bgm');
+const toggleBtn = $('#musicToggle');
+const setToggleLabel = () => {
+  const playing = !bgm.paused;
+  toggleBtn.dataset.playing = playing ? "true":"false";
+  toggleBtn.textContent = playing ? "⏸ Music" : "▶️ Music";
+};
+
+$('#popupPlay').addEventListener('click',async ()=>{
+  popup.style.display='none';
+  try{ await bgm.play(); }catch(e){ /* autoplay might be blocked until user gesture, but this is a click */ }
+  setToggleLabel();
+});
+$('#popupNo').addEventListener('click',()=>{
+  popup.style.display='none';
+  setToggleLabel();
+});
+
+toggleBtn.addEventListener('click', async ()=>{
+  if(bgm.paused){ try{ await bgm.play(); }catch(e){} }
+  else { bgm.pause(); }
+  setToggleLabel();
+});
+
+/* ====== Confetti ====== */
+const confettiCanvas = document.getElementById('confetti');
+const ctx = confettiCanvas.getContext('2d');
+let confettiPieces = [];
+function resizeCanvas(){
+  confettiCanvas.width = innerWidth;
+  confettiCanvas.height = innerHeight;
+}
+addEventListener('resize', resizeCanvas); resizeCanvas();
+
+function makeConfetti(n=200){
+  confettiPieces = [];
+  for(let i=0;i<n;i++){
+    confettiPieces.push({
+      x: Math.random()*confettiCanvas.width,
+      y: Math.random()*-confettiCanvas.height,
+      w: 6+Math.random()*6,
+      h: 8+Math.random()*8,
+      r: Math.random()*Math.PI,
+      s: 1+Math.random()*3,
+      c: ['#6b4f4f','#8fbf7a','#caa78c','#ffffff'][Math.floor(Math.random()*4)]
+    });
+  }
+}
+function drawConfetti(){
+  ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+  confettiPieces.forEach(p=>{
+    p.y += p.s;
+    p.r += 0.03;
+    if(p.y>confettiCanvas.height+20){ p.y = -10; p.x = Math.random()*confettiCanvas.width; }
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.r);
+    ctx.fillStyle = p.c;
+    ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    ctx.restore();
+  });
+  requestAnimationFrame(drawConfetti);
+}
+function startConfetti(){
+  confettiCanvas.style.display='block';
+  makeConfetti();
+  drawConfetti();
+  setTimeout(()=>confettiCanvas.style.display='none', 5000);
+}
+
+/* ====== Surprise Quotes (extended) ====== */
+const quotes = [
+  // Coffee & Matcha
+  "life happens, coffee helps — especially today. ☕",
+  "like matcha, you bring calm and bright energy to everything. 🍵",
+  "you’re brew-tiful — may your cup always be full.",
+  "espresso yourself — it’s your day!",
+  "take it one sip at a time. Good things are brewing.",
+  "may your year be as smooth as steamed milk and as sweet as matcha foam.",
+  "you + coffee + cake = the perfect blend.",
+  "more green tea calm, less gray day stress. 🌿",
+  // Birthday vibes
+  "another year wiser, kinder, and even more you. ✨",
+  "today is for joy, giggles, and guilt-free cake.",
+  "may your playlist be cheerful and your wishes come true.",
+  "new chapter, fresh pages, golden highlights ahead.",
+  "your smile brightens rooms and hearts — keep shining.",
+  "you’re not just growing older; you’re leveling up.",
+  "tiny steps, big dreams — you’ve got this.",
+  // Support & friendship
+  "mind calm, heart warm — your gentle superpower.",
+  "i’m proud of how far you’ve come — and excited for where you’ll go.",
+  "here’s to good coffee, great memories, and the best company.",
+  "you make ordinary moments taste extraordinary.",
+  "in case you forgot today: you are loved, capable, and enough.",
+  // Playful
+  "birthday calories don’t count — science(ish).",
+  "keep calm and sip on — it’s your day.",
+  "make a wish. Then make it happen.",
+  "let’s toast to you — clink (with mugs).",
+  "be bold, be kind, be caffeinated."
+];
+
+$('#surpriseBtn').addEventListener('click', ()=>{
+  const q = quotes[Math.floor(Math.random()*quotes.length)];
+  const box = $('#quoteBox');
+  box.textContent = q;
+  box.style.display='block';
+  startConfetti();
+});
+
+/* ====== Timeline Stagger Reveal ====== */
+setTimeout(()=>$$('.t-item').forEach((el,i)=>setTimeout(()=>el.classList.add('show'), i*120)), 300);
+
+/* ====== Accessibility fallback if audio fails ====== */
+bgm.addEventListener('error', ()=>{ toggleBtn.textContent="▶️ Music (unavailable)"; });
+
+</script>
+</body>
+</html>
